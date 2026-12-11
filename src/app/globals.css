@@ -59,3 +59,12 @@ body {
   grid-auto-rows: minmax(4rem, auto);
   gap: var(--grid-gap, 1rem);
 }
+
+@utility no-scrollbar {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+
+  &::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera */
+  }
+}

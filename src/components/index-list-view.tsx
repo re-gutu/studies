@@ -2,8 +2,8 @@ import React from "react";
 
 export const IndexList = () => {
   return (
-    <div className="relative w-full grid grid-cols-4 gap-px">
-      <div className="col-span-3 overflow-auto scroll-auto flex flex-col">
+    <div className="relative w-full grid grid-cols-3 gap-px">
+      <div className="col-span-2 overflow-auto scroll-auto flex flex-col no-scrollbar">
         <div className="w-full grid grid-cols-6">
           <div className=" bg-background p-2 ">Catagory 1</div>
           <div className="col-span-5 grid grid-col-1 gap-px bg-foreground">
@@ -17,7 +17,7 @@ export const IndexList = () => {
             ))}
           </div>
         </div>
-        <div className="w-full grid grid-cols-6">
+        {/* <div className="w-full grid grid-cols-6">
           <div className=" bg-background p-2 ">Catagory 1</div>
           <div className="col-span-5 grid grid-col-1 gap-px bg-foreground">
             {Array.from({ length: 18 }).map((_, index) => (
@@ -29,11 +29,11 @@ export const IndexList = () => {
               </div>
             ))}
           </div>
-        </div>
+        </div> */}
         
       </div>
-      <div className="col-span-1 h-full p-4 flex items-center justify-center text-background bg-foreground text-xl overflow-hidden">
-        <div className="w-full aspect-3/4 max-w-xs flex items-center justify-center border border-background">
+      <div className="col-span-1 h-full p-4 flex items-center justify-center text- bg- text-xl overflow-hidden">
+        <div className="w-full aspect-3/4 max-w-xs flex items-center justify-center border border-">
         </div>
       </div>
     </div>

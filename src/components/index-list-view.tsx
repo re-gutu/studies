@@ -4,13 +4,13 @@ export const IndexList = () => {
   return (
     <div className="relative w-full grid grid-cols-4 gap-px">
       <div className="col-span-3 overflow-auto scroll-auto flex flex-col">
-        <div className="w-full grid grid-cols-6 border border-b border-x-0">
+        <div className="w-full grid grid-cols-6">
           <div className=" bg-background p-2 ">Catagory 1</div>
           <div className="col-span-5 grid grid-col-1 gap-px bg-foreground">
             {Array.from({ length: 7 }).map((_, index) => (
               <div
                 key={index}
-                className="flex items-center justify-center bg-background p-4"
+                className="flex items-center justify- bg-background p-3 px-6"
               >
                 Study {index + 1}
               </div>
@@ -23,7 +23,7 @@ export const IndexList = () => {
             {Array.from({ length: 18 }).map((_, index) => (
               <div
                 key={index}
-                className="flex items-center justify-center bg-background p-4"
+                className="flex items-center justify- bg-background p-3 px-6"
               >
                 Study {index + 1}
               </div>

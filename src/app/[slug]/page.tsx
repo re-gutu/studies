@@ -1,3 +1,4 @@
+import { cache, Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -5,70 +6,136 @@ import { client } from "@/sanity/client";
 import { urlFor } from "@/sanity/image";
 import { STUDY_QUERY } from "@/sanity/queries";
 
+const getStudy = cache(async (slug: string) => {
+  return client.fetch(STUDY_QUERY, { slug }, { next: { revalidate: 30 } });
+});
+
 function isDirectVideoUrl(url: string) {
   return /\.(mp4|webm|ogg)(\?.*)?$/i.test(url);
 }
 
-export default async function StudyPage({
+export default function StudyPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <div className="h-screen flex flex-col">
+      <div className="shrink-0 w-full grid grid-cols-6 bg-background">
+        <div className="col-span-4 p-1 pl-8">
+          <Link href="/" className="hover:underline">
+            &larr; Studies
+          </Link>
+        </div>
+        <Suspense fallback={<StudyLinksFallback />}>
+          <StudyLinks params={params} />
+        </Suspense>
+      </div>
+
+      <Suspense fallback={<StudyContentFallback />}>
+        <StudyContent params={params} />
+      </Suspense>
+    </div>
+  );
+}
+
+function StudyLinksFallback() {
+  return (
+    <>
+      <div className="text-left p-1">
+        <span className="opacity-40">Live</span>
+      </div>
+      <div className="text-left p-1">
+        <span className="opacity-40">Source</span>
+      </div>
+    </>
+  );
+}
+
+async function StudyLinks({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const study = await client.fetch(
-    STUDY_QUERY,
-    { slug },
-    { next: { revalidate: 30 } }
-  );
+  const study = await getStudy(slug);
 
-  if (!study) return notFound();
+  if (!study) return <StudyLinksFallback />;
 
   return (
-    <div className="h-screen flex flex-col">
-      <div>
-        <div className="shrink-0 w-full grid grid-cols-6 bg-background">
-          <div className="col-span-4 p-1 pl-8">
-            <Link href="/" className="hover:underline">
-              &larr; Studies
-            </Link>
+    <>
+      <div className="text-left p-1">
+        {study.liveUrl ? (
+          <a
+            href={study.liveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:underline"
+          >
+            Live &nearr;
+          </a>
+        ) : (
+          <span className="opacity-40">Live</span>
+        )}
+      </div>
+      <div className="text-left p-1">
+        {study.sourceUrl ? (
+          <a
+            href={study.sourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:underline"
+          >
+            Source &nearr;
+          </a>
+        ) : (
+          <span className="opacity-40">Source</span>
+        )}
+      </div>
+    </>
+  );
+}
+
+function StudyContentFallback() {
+  return (
+    <>
+      <div className="shrink-0 w-full p-6 pl-8 flex items-center justify-between bg-background border border-y border-x-0">
+        <div className="h-7 w-48 bg-foreground/10" />
+        <div className="h-4 w-24 bg-foreground/10" />
+      </div>
+      <div className="bg-foreground flex-1 min-h-0 flex">
+        <div className="w-full grid grid-cols-6 gap-px">
+          <div className="col-span-2 bg-background p-8 space-y-6">
+            <div className="h-4 w-full bg-foreground/10" />
+            <div className="h-4 w-5/6 bg-foreground/10" />
+            <div className="h-4 w-2/3 bg-foreground/10" />
           </div>
-          <div className="text-left p-1">
-            {study.liveUrl ? (
-              <a
-                href={study.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:underline"
-              >
-                Live &nearr;
-              </a>
-            ) : (
-              <span className="opacity-40">Live</span>
-            )}
-          </div>
-          <div className="text-left p-1">
-            {study.sourceUrl ? (
-              <a
-                href={study.sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:underline"
-              >
-                Source &nearr;
-              </a>
-            ) : (
-              <span className="opacity-40">Source</span>
-            )}
-          </div>
+          <div className="col-span-4 bg-background" />
         </div>
-        <div className="w-full p-6 pl-8 flex items-center justify-between bg-background border border-y border-x-0">
-          <h1 className="text-xl font-medium">{study.title}</h1>
-          <div className="flex items-center gap-4 text-sm opacity-70">
-            {study.pinned && (
-              <span className="uppercase tracking-wider text-xs">Pinned</span>
-            )}
-            {study.studyDate && <span>{study.studyDate}</span>}
-          </div>
+      </div>
+    </>
+  );
+}
+
+async function StudyContent({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const study = await getStudy(slug);
+
+  if (!study) notFound();
+
+  return (
+    <>
+      <div className="shrink-0 w-full p-6 pl-8 flex items-center justify-between bg-background border border-y border-x-0">
+        <h1 className="text-xl font-medium">{study.title}</h1>
+        <div className="flex items-center gap-4 text-sm opacity-70">
+          {study.pinned && (
+            <span className="uppercase tracking-wider text-xs">Pinned</span>
+          )}
+          {study.studyDate && <span>{study.studyDate}</span>}
         </div>
       </div>
 
@@ -195,6 +262,6 @@ export default async function StudyPage({
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }

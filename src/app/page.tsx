@@ -1,10 +1,10 @@
 import HomeView from "@/components/home-view";
 import { client } from "@/sanity/client";
-import { CATEGORIES_WITH_STUDIES_QUERY } from "@/sanity/queries";
+import { STUDIES_INDEX_QUERY } from "@/sanity/queries";
 
 export default async function Home() {
-  const categories = await client.fetch(
-    CATEGORIES_WITH_STUDIES_QUERY,
+  const studies = await client.fetch(
+    STUDIES_INDEX_QUERY,
     {},
     { next: { revalidate: 30 } }
   );
@@ -12,7 +12,7 @@ export default async function Home() {
   return (
     <div className="">
       <main className="">
-        <HomeView categories={categories} />
+        <HomeView studies={studies} />
       </main>
     </div>
   );

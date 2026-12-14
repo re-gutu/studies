@@ -15,11 +15,20 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: schema.json
-export type CategoryReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "category";
+export type Tag = {
+  _id: string;
+  _type: "tag";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: string;
+  slug?: Slug;
+};
+
+export type Slug = {
+  _type: "slug";
+  current?: string;
+  source?: string;
 };
 
 export type SanityImageAssetReference = {
@@ -27,6 +36,13 @@ export type SanityImageAssetReference = {
   _type: "reference";
   _weak?: boolean;
   [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+};
+
+export type TagReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "tag";
 };
 
 export type Study = {
@@ -37,35 +53,41 @@ export type Study = {
   _rev: string;
   title?: string;
   slug?: Slug;
-  category?: CategoryReference;
-  body?: Array<{
-    children?: Array<{
-      marks?: Array<string>;
-      text?: string;
-      _type: "span";
-      _key: string;
-    }>;
-    style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
-    listItem?: "bullet" | "number";
-    markDefs?: Array<{
-      href?: string;
-      _type: "link";
-      _key: string;
-    }>;
-    level?: number;
-    _type: "block";
-    _key: string;
-  }>;
-  visuals?: Array<{
+  studyDate?: string;
+  cover?: {
     asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
     alt?: string;
-    caption?: string;
     _type: "image";
+  };
+  visuals?: Array<{
+    mediaType?: "image" | "video";
+    image?: {
+      asset?: SanityImageAssetReference;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      _type: "image";
+    };
+    videoUrl?: string;
+    alt?: string;
+    caption?: string;
+    _type: "visualItem";
     _key: string;
   }>;
+  details?: string;
+  technologies?: Array<string>;
+  tags?: Array<
+    {
+      _key: string;
+    } & TagReference
+  >;
+  liveUrl?: string;
+  sourceUrl?: string;
+  pinned?: boolean;
+  pinOrder?: number;
 };
 
 export type SanityImageCrop = {
@@ -82,23 +104,6 @@ export type SanityImageHotspot = {
   y?: number;
   height?: number;
   width?: number;
-};
-
-export type Category = {
-  _id: string;
-  _type: "category";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  title?: string;
-  slug?: Slug;
-  description?: string;
-};
-
-export type Slug = {
-  _type: "slug";
-  current?: string;
-  source?: string;
 };
 
 export type SanityReleaseMetadata = {
@@ -237,13 +242,13 @@ export type Geopoint = {
 };
 
 export type AllSanitySchemaTypes =
-  | CategoryReference
+  | Tag
+  | Slug
   | SanityImageAssetReference
+  | TagReference
   | Study
   | SanityImageCrop
   | SanityImageHotspot
-  | Category
-  | Slug
   | SanityReleaseMetadata
   | SystemRelease
   | SanityImagePaletteSwatch
@@ -256,74 +261,73 @@ export type AllSanitySchemaTypes =
   | Geopoint;
 
 // Source: ../studies/src/sanity/queries.ts
-// Variable: CATEGORIES_WITH_STUDIES_QUERY
-// Query: *[_type == "category"] | order(title asc) {    _id,    title,    "slug": slug.current,    "studies": *[_type == "study" && references(^._id) && defined(slug.current)] | order(_createdAt desc) {      _id,      title,      "slug": slug.current,      "coverVisual": visuals[0]    }  }
-export type CATEGORIES_WITH_STUDIES_QUERY_RESULT = Array<{
+// Variable: STUDIES_INDEX_QUERY
+// Query: *[_type == "study" && defined(slug.current)]  | order(coalesce(pinned, false) desc, coalesce(pinOrder, 999999) asc, studyDate desc, _createdAt desc) {    _id,    title,    "slug": slug.current,    studyDate,    cover {      asset,      hotspot,      crop,      alt    },    pinned,    pinOrder,    technologies,    tags[]->{      _id,      title,      "slug": slug.current    }  }
+export type STUDIES_INDEX_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
-  slug: string | null;
-  studies: Array<{
-    _id: string;
-    title: string | null;
-    slug: string;
-    coverVisual: {
-      asset?: SanityImageAssetReference;
-      media?: unknown;
-      hotspot?: SanityImageHotspot;
-      crop?: SanityImageCrop;
-      alt?: string;
-      caption?: string;
-      _type: "image";
-      _key: string;
-    } | null;
-  }>;
-}>;
-
-// Source: ../studies/src/sanity/queries.ts
-// Variable: STUDY_QUERY
-// Query: *[_type == "study" && slug.current == $slug][0] {    _id,    title,    "slug": slug.current,    category->{      _id,      title,      "slug": slug.current    },    body,    visuals[]{      _key,      asset,      hotspot,      crop,      alt,      caption    }  }
-export type STUDY_QUERY_RESULT = {
-  _id: string;
-  title: string | null;
-  slug: string | null;
-  category: {
-    _id: string;
-    title: string | null;
-    slug: string | null;
-  } | null;
-  body: Array<{
-    children?: Array<{
-      marks?: Array<string>;
-      text?: string;
-      _type: "span";
-      _key: string;
-    }>;
-    style?: "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
-    listItem?: "bullet" | "number";
-    markDefs?: Array<{
-      href?: string;
-      _type: "link";
-      _key: string;
-    }>;
-    level?: number;
-    _type: "block";
-    _key: string;
-  }> | null;
-  visuals: Array<{
-    _key: string;
+  slug: string;
+  studyDate: string | null;
+  cover: {
     asset: SanityImageAssetReference | null;
     hotspot: SanityImageHotspot | null;
     crop: SanityImageCrop | null;
     alt: string | null;
+  } | null;
+  pinned: boolean | null;
+  pinOrder: number | null;
+  technologies: Array<string> | null;
+  tags: Array<{
+    _id: string;
+    title: string | null;
+    slug: string | null;
+  }> | null;
+}>;
+
+// Source: ../studies/src/sanity/queries.ts
+// Variable: STUDY_QUERY
+// Query: *[_type == "study" && slug.current == $slug][0] {    _id,    title,    "slug": slug.current,    studyDate,    cover {      asset,      hotspot,      crop,      alt    },    visuals[]{      _key,      mediaType,      image {        asset,        hotspot,        crop      },      videoUrl,      alt,      caption    },    details,    technologies,    tags[]->{      _id,      title,      "slug": slug.current    },    liveUrl,    sourceUrl,    pinned,    pinOrder  }
+export type STUDY_QUERY_RESULT = {
+  _id: string;
+  title: string | null;
+  slug: string | null;
+  studyDate: string | null;
+  cover: {
+    asset: SanityImageAssetReference | null;
+    hotspot: SanityImageHotspot | null;
+    crop: SanityImageCrop | null;
+    alt: string | null;
+  } | null;
+  visuals: Array<{
+    _key: string;
+    mediaType: "image" | "video" | null;
+    image: {
+      asset: SanityImageAssetReference | null;
+      hotspot: SanityImageHotspot | null;
+      crop: SanityImageCrop | null;
+    } | null;
+    videoUrl: string | null;
+    alt: string | null;
     caption: string | null;
   }> | null;
+  details: string | null;
+  technologies: Array<string> | null;
+  tags: Array<{
+    _id: string;
+    title: string | null;
+    slug: string | null;
+  }> | null;
+  liveUrl: string | null;
+  sourceUrl: string | null;
+  pinned: boolean | null;
+  pinOrder: number | null;
 } | null;
 
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '\n  *[_type == "category"] | order(title asc) {\n    _id,\n    title,\n    "slug": slug.current,\n    "studies": *[_type == "study" && references(^._id) && defined(slug.current)] | order(_createdAt desc) {\n      _id,\n      title,\n      "slug": slug.current,\n      "coverVisual": visuals[0]\n    }\n  }\n': CATEGORIES_WITH_STUDIES_QUERY_RESULT;
-    '\n  *[_type == "study" && slug.current == $slug][0] {\n    _id,\n    title,\n    "slug": slug.current,\n    category->{\n      _id,\n      title,\n      "slug": slug.current\n    },\n    body,\n    visuals[]{\n      _key,\n      asset,\n      hotspot,\n      crop,\n      alt,\n      caption\n    }\n  }\n': STUDY_QUERY_RESULT;
+    '\n  *[_type == "study" && defined(slug.current)]\n  | order(coalesce(pinned, false) desc, coalesce(pinOrder, 999999) asc, studyDate desc, _createdAt desc) {\n    _id,\n    title,\n    "slug": slug.current,\n    studyDate,\n    cover {\n      asset,\n      hotspot,\n      crop,\n      alt\n    },\n    pinned,\n    pinOrder,\n    technologies,\n    tags[]->{\n      _id,\n      title,\n      "slug": slug.current\n    }\n  }\n': STUDIES_INDEX_QUERY_RESULT;
+    '\n  *[_type == "study" && slug.current == $slug][0] {\n    _id,\n    title,\n    "slug": slug.current,\n    studyDate,\n    cover {\n      asset,\n      hotspot,\n      crop,\n      alt\n    },\n    visuals[]{\n      _key,\n      mediaType,\n      image {\n        asset,\n        hotspot,\n        crop\n      },\n      videoUrl,\n      alt,\n      caption\n    },\n    details,\n    technologies,\n    tags[]->{\n      _id,\n      title,\n      "slug": slug.current\n    },\n    liveUrl,\n    sourceUrl,\n    pinned,\n    pinOrder\n  }\n': STUDY_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

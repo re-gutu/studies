@@ -1,15 +1,25 @@
 import { defineQuery } from "next-sanity";
 
-export const CATEGORIES_WITH_STUDIES_QUERY = defineQuery(`
-  *[_type == "category"] | order(title asc) {
+export const STUDIES_INDEX_QUERY = defineQuery(`
+  *[_type == "study" && defined(slug.current)]
+  | order(coalesce(pinned, false) desc, coalesce(pinOrder, 999999) asc, studyDate desc, _createdAt desc) {
     _id,
     title,
     "slug": slug.current,
-    "studies": *[_type == "study" && references(^._id) && defined(slug.current)] | order(_createdAt desc) {
+    studyDate,
+    cover {
+      asset,
+      hotspot,
+      crop,
+      alt
+    },
+    pinned,
+    pinOrder,
+    technologies,
+    tags[]->{
       _id,
       title,
-      "slug": slug.current,
-      "coverVisual": visuals[0]
+      "slug": slug.current
     }
   }
 `);
@@ -19,19 +29,35 @@ export const STUDY_QUERY = defineQuery(`
     _id,
     title,
     "slug": slug.current,
-    category->{
+    studyDate,
+    cover {
+      asset,
+      hotspot,
+      crop,
+      alt
+    },
+    visuals[]{
+      _key,
+      mediaType,
+      image {
+        asset,
+        hotspot,
+        crop
+      },
+      videoUrl,
+      alt,
+      caption
+    },
+    details,
+    technologies,
+    tags[]->{
       _id,
       title,
       "slug": slug.current
     },
-    body,
-    visuals[]{
-      _key,
-      asset,
-      hotspot,
-      crop,
-      alt,
-      caption
-    }
+    liveUrl,
+    sourceUrl,
+    pinned,
+    pinOrder
   }
 `);

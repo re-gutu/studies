@@ -3,8 +3,13 @@
 import { IndexGrid } from "./index-grid-view";
 import { IndexList } from "./index-list-view";
 import { useState } from "react";
+import type { STUDIES_INDEX_QUERY_RESULT } from "../../sanity.types";
 
-export const IndexView = () => {
+type IndexViewProps = {
+  studies: STUDIES_INDEX_QUERY_RESULT;
+};
+
+export const IndexView = ({ studies }: IndexViewProps) => {
   const [view, setView] = useState<"grid" | "list">("list");
 
   return (
@@ -41,11 +46,15 @@ export const IndexView = () => {
         </div>
 
         <div className="w-full p-6 flex items-center justify-center bg-background border border-y border-x-0">
-          Title
+          Studies
         </div>
       </div>
       <div className="flex-1 min-h-0 flex bg-">
-        {view === "grid" ? <IndexGrid /> : <IndexList />}
+        {view === "grid" ? (
+          <IndexGrid studies={studies} />
+        ) : (
+          <IndexList studies={studies} />
+        )}
       </div>
     </div>
   );

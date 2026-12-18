@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 import { urlFor } from "@/sanity/image";
 import type { STUDIES_INDEX_QUERY_RESULT } from "../../sanity.types";
 
@@ -14,15 +13,14 @@ export const IndexGrid = ({ studies }: IndexGridProps) => {
         <div className="bg-foreground">
           <div className="w-full grid grid-cols-2 lg:grid-cols-6 gap-px">
             {studies.map((study) => (
-              <Link
+              <div
                 key={study._id}
-                href={`/${study.slug}`}
                 className="group relative aspect-3/4 flex flex-col justify-between bg-background overflow-hidden"
               >
-                {study.cover?.asset && (
+                {study.visual?.image?.asset && (
                   <Image
-                    src={urlFor(study.cover).width(600).height(800).url()}
-                    alt={study.cover.alt ?? study.title ?? "Study cover"}
+                    src={urlFor(study.visual.image).width(600).height(800).url()}
+                    alt={study.visual.alt ?? study.title ?? "Study cover"}
                     fill
                     sizes="(max-width: 1024px) 50vw, 16vw"
                     className="object-cover transition-transform duration-300 group-hover:scale-105"
@@ -41,12 +39,12 @@ export const IndexGrid = ({ studies }: IndexGridProps) => {
                   {study.tags && study.tags.length > 0 && (
                     <div className="mt-1 flex flex-wrap gap-1 text-xs opacity-70">
                       {study.tags.map((tag) => (
-                        <span key={tag._id}>#{tag.title}</span>
+                        <span key={tag._id}>#{tag.name}</span>
                       ))}
                     </div>
                   )}
                 </div>
-              </Link>
+              </div>
             ))}
           </div>
         </div>

@@ -1,8 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
-import { urlFor } from "@/sanity/image";
+import { StudyVisual } from "./study-visual";
 import type { STUDIES_INDEX_QUERY_RESULT } from "../../sanity.types";
 
 type IndexListProps = {
@@ -48,17 +47,12 @@ export const IndexList = ({ studies }: IndexListProps) => {
       </div>
       <div className="col-span-1 h-full p-4 flex items-center justify-center overflow-hidden">
         <div className="relative w-full aspect-3/4 max-w-xs flex items-center justify-center border border-foreground/20 overflow-hidden bg-background">
-          {activeStudy?.visual?.image?.asset ? (
-            <Image
-              src={urlFor(activeStudy.visual.image).width(600).height(800).url()}
-              alt={activeStudy.visual.alt ?? activeStudy.title ?? "Study cover"}
-              fill
-              sizes="(max-width: 768px) 100vw, 320px"
-              className="object-cover"
-            />
-          ) : (
-            <span className="text-xs opacity-50">No preview</span>
-          )}
+          <StudyVisual
+            visual={activeStudy?.visual ?? null}
+            title={activeStudy?.title ?? null}
+            sizes="(max-width: 768px) 100vw, 320px"
+            fallback={<span className="text-xs opacity-50">No preview</span>}
+          />
         </div>
       </div>
     </div>

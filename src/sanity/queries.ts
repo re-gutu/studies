@@ -1,64 +1,50 @@
 import { defineQuery } from "next-sanity";
 
+const STUDY_VISUAL_PROJECTION = /* groq */ `
+  visual {
+    mediaType,
+    image {
+      asset,
+      hotspot,
+      crop
+    },
+    videoUrl,
+    alt,
+    caption
+  }
+`;
+
+const STUDY_TAGS_PROJECTION = /* groq */ `
+  tags[]->{
+    _id,
+    name,
+    "slug": slug.current
+  }
+`;
+
 export const STUDIES_INDEX_QUERY = defineQuery(`
   *[_type == "study"]
   | order(coalesce(pinned, false) desc, coalesce(pinOrder, 999999) asc, studyDate desc, _createdAt desc) {
     _id,
     title,
     studyDate,
-    visual {
-      mediaType,
-      image {
-        asset,
-        hotspot,
-        crop
-      },
-      videoUrl,
-      alt,
-      caption
-    },
+    ${STUDY_VISUAL_PROJECTION},
     pinned,
     pinOrder,
     technologies,
-    tags[]->{
-      _id,
-      name,
-      "slug": slug.current
-    }
+    ${STUDY_TAGS_PROJECTION}
   }
 `);
 
 export const STUDY_QUERY = defineQuery(`
-  *[_type == "study" && slug.current == $slug][0] {
+  *[_type == "study" && _id == $id][0] {
     _id,
     title,
-    "slug": slug.current,
     studyDate,
-    cover {
-      asset,
-      hotspot,
-      crop,
-      alt
-    },
-    visuals[]{
-      _key,
-      mediaType,
-      image {
-        asset,
-        hotspot,
-        crop
-      },
-      videoUrl,
-      alt,
-      caption
-    },
+    ${STUDY_VISUAL_PROJECTION},
     details,
     technologies,
-    tags[]->{
-      _id,
-      title,
-      "slug": slug.current
-    },
+    ${STUDY_TAGS_PROJECTION},
     liveUrl,
     sourceUrl,
     pinned,

@@ -1,5 +1,4 @@
-import Image from "next/image";
-import { urlFor } from "@/sanity/image";
+import { StudyVisual } from "./study-visual";
 import type { STUDIES_INDEX_QUERY_RESULT } from "../../sanity.types";
 
 type IndexGridProps = {
@@ -17,15 +16,12 @@ export const IndexGrid = ({ studies }: IndexGridProps) => {
                 key={study._id}
                 className="group relative aspect-3/4 flex flex-col justify-between bg-background overflow-hidden"
               >
-                {study.visual?.image?.asset && (
-                  <Image
-                    src={urlFor(study.visual.image).width(600).height(800).url()}
-                    alt={study.visual.alt ?? study.title ?? "Study cover"}
-                    fill
-                    sizes="(max-width: 1024px) 50vw, 16vw"
-                    className="object-cover transition-transform duration-300 group-hover:scale-105"
-                  />
-                )}
+                <StudyVisual
+                  visual={study.visual}
+                  title={study.title}
+                  sizes="(max-width: 1024px) 50vw, 16vw"
+                  className="object-cover transition-transform duration-300 group-hover:scale-105"
+                />
                 <div className="relative z-10 flex items-center justify-between p-3 text-xs bg-background/85">
                   <span>{study.studyDate ?? ""}</span>
                   {study.pinned && (

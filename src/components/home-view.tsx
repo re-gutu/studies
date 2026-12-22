@@ -9,7 +9,7 @@ type HomeViewProps = {
 
 const HomeView = ({ studies }: HomeViewProps) => {
   return (
-    <div className="w-full h-screen min-h-screen p-0">
+    <div className="w-full min-h-screen p-0">
       <Intro />
       <IndexView studies={studies} />
     </div>

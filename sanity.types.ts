@@ -252,7 +252,7 @@ export type AllSanitySchemaTypes =
 
 // Source: ../studies/src/sanity/queries.ts
 // Variable: STUDIES_INDEX_QUERY
-// Query: *[_type == "study"]  | order(coalesce(pinned, false) desc, coalesce(pinOrder, 999999) asc, studyDate desc, _createdAt desc) {    _id,    title,    studyDate,      visual {    mediaType,    image {      asset,      hotspot,      crop    },    videoUrl,    alt,    caption  },    pinned,    pinOrder,    technologies,      tags[]->{    _id,    name,    "slug": slug.current  }  }
+// Query: *[_type == "study"]  | order(coalesce(pinned, false) desc, coalesce(pinOrder, 999999) asc, studyDate desc, _createdAt desc) {    _id,    title,    studyDate,      visual {    mediaType,    image {      asset,      hotspot,      crop    },    videoUrl,    alt,    caption  },    details,    pinned,    pinOrder,    technologies,      tags[]->{    _id,    name,    "slug": slug.current  },    liveUrl,    sourceUrl  }
 export type STUDIES_INDEX_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
@@ -268,6 +268,7 @@ export type STUDIES_INDEX_QUERY_RESULT = Array<{
     alt: string | null;
     caption: string | null;
   } | null;
+  details: string | null;
   pinned: boolean | null;
   pinOrder: number | null;
   technologies: Array<string> | null;
@@ -276,6 +277,8 @@ export type STUDIES_INDEX_QUERY_RESULT = Array<{
     name: string | null;
     slug: string | null;
   }> | null;
+  liveUrl: string | null;
+  sourceUrl: string | null;
 }>;
 
 // Source: ../studies/src/sanity/queries.ts
@@ -312,7 +315,7 @@ export type STUDY_QUERY_RESULT = {
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '\n  *[_type == "study"]\n  | order(coalesce(pinned, false) desc, coalesce(pinOrder, 999999) asc, studyDate desc, _createdAt desc) {\n    _id,\n    title,\n    studyDate,\n    \n  visual {\n    mediaType,\n    image {\n      asset,\n      hotspot,\n      crop\n    },\n    videoUrl,\n    alt,\n    caption\n  }\n,\n    pinned,\n    pinOrder,\n    technologies,\n    \n  tags[]->{\n    _id,\n    name,\n    "slug": slug.current\n  }\n\n  }\n': STUDIES_INDEX_QUERY_RESULT;
+    '\n  *[_type == "study"]\n  | order(coalesce(pinned, false) desc, coalesce(pinOrder, 999999) asc, studyDate desc, _createdAt desc) {\n    _id,\n    title,\n    studyDate,\n    \n  visual {\n    mediaType,\n    image {\n      asset,\n      hotspot,\n      crop\n    },\n    videoUrl,\n    alt,\n    caption\n  }\n,\n    details,\n    pinned,\n    pinOrder,\n    technologies,\n    \n  tags[]->{\n    _id,\n    name,\n    "slug": slug.current\n  }\n,\n    liveUrl,\n    sourceUrl\n  }\n': STUDIES_INDEX_QUERY_RESULT;
     '\n  *[_type == "study" && _id == $id][0] {\n    _id,\n    title,\n    studyDate,\n    \n  visual {\n    mediaType,\n    image {\n      asset,\n      hotspot,\n      crop\n    },\n    videoUrl,\n    alt,\n    caption\n  }\n,\n    details,\n    technologies,\n    \n  tags[]->{\n    _id,\n    name,\n    "slug": slug.current\n  }\n,\n    liveUrl,\n    sourceUrl,\n    pinned,\n    pinOrder\n  }\n': STUDY_QUERY_RESULT;
   }
 }

@@ -10,8 +10,14 @@ type StudyVisualProps = {
   title: string | null;
   sizes: string;
   className?: string;
+  interactive?: boolean;
   fallback?: ReactNode;
 };
+
+/** Returns a valid CSS custom-ident for a study's shared ViewTransition name. */
+export function getStudyVisualTransitionName(studyId: string): string {
+  return `study-visual-${studyId.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+}
 
 const DIRECT_VIDEO_EXTENSIONS = /\.(mp4|webm|mov|ogg)(\?.*)?$/i;
 
@@ -52,6 +58,7 @@ export const StudyVisual = ({
   title,
   sizes,
   className = "object-cover",
+  interactive = true,
   fallback = null,
 }: StudyVisualProps) => {
   if (visual?.mediaType === "video" && visual.videoUrl) {
@@ -76,7 +83,10 @@ export const StudyVisual = ({
           src={embedUrl}
           title={visual.alt ?? title ?? "Study video"}
           allow="autoplay; fullscreen; picture-in-picture"
-          className="absolute inset-0 h-full w-full border-0"
+          tabIndex={interactive ? undefined : -1}
+          className={`absolute inset-0 h-full w-full border-0 ${
+            interactive ? "" : "pointer-events-none"
+          }`}
         />
       );
     }
@@ -91,7 +101,7 @@ export const StudyVisual = ({
   if (visual?.image?.asset) {
     return (
       <Image
-        src={urlFor(visual.image).width(600).height(800).url()}
+        src={urlFor(visual.image).width(900).height(1200).url()}
         alt={visual.alt ?? title ?? "Study cover"}
         fill
         sizes={sizes}

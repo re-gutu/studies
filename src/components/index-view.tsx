@@ -5,11 +5,19 @@ import { IndexList } from "./index-list-view";
 import { useState } from "react";
 import type { STUDIES_INDEX_QUERY_RESULT } from "../../sanity.types";
 
+type Study = STUDIES_INDEX_QUERY_RESULT[number];
+
 type IndexViewProps = {
   studies: STUDIES_INDEX_QUERY_RESULT;
+  selectedStudyId: string | null;
+  onSelectStudy: (study: Study) => void;
 };
 
-export const IndexView = ({ studies }: IndexViewProps) => {
+export const IndexView = ({
+  studies,
+  selectedStudyId,
+  onSelectStudy,
+}: IndexViewProps) => {
   const [view, setView] = useState<"grid" | "list">("list");
 
   return (
@@ -51,9 +59,17 @@ export const IndexView = ({ studies }: IndexViewProps) => {
       </div>
       <div className="flex-1 min-h-0 flex bg-">
         {view === "grid" ? (
-          <IndexGrid studies={studies} />
+          <IndexGrid
+            studies={studies}
+            selectedStudyId={selectedStudyId}
+            onSelectStudy={onSelectStudy}
+          />
         ) : (
-          <IndexList studies={studies} />
+          <IndexList
+            studies={studies}
+            selectedStudyId={selectedStudyId}
+            onSelectStudy={onSelectStudy}
+          />
         )}
       </div>
     </div>

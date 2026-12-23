@@ -41,7 +41,15 @@ export function useTwoStepScroll(enabled: boolean) {
     if (!enabled || !root || !index) return;
 
     const isLocked = () => performance.now() < lockedUntil.current;
-    const atTop = () => index.scrollTop <= 0;
+    // True if nothing between the target and the index wrapper is scrolled down
+    const atTop = (target: EventTarget | null) => {
+      let el = target instanceof Element ? target : null;
+      while (el && root.contains(el)) {
+        if (el.scrollTop > 0) return false;
+        el = el.parentElement;
+      }
+      return true;
+    };
 
     // Wheel and trackpad
     let distance = 0;
@@ -55,7 +63,7 @@ export function useTwoStepScroll(enabled: boolean) {
       if (e.timeStamp - lastWheel > GESTURE_GAP) {
         distance = 0;
         swallow = false;
-        startedAtTop = atTop();
+        startedAtTop = atTop(e.target);
       }
       lastWheel = e.timeStamp;
 
@@ -73,7 +81,7 @@ export function useTwoStepScroll(enabled: boolean) {
           swallow = true;
           goTo("index");
         }
-      } else if (startedAtTop && atTop() && delta < 0) {
+      } else if (startedAtTop && atTop(e.target) && delta < 0) {
         e.preventDefault();
         distance -= delta;
         if (distance >= THRESHOLD) {
@@ -92,7 +100,7 @@ export function useTwoStepScroll(enabled: boolean) {
 
     const onTouchStart = (e: TouchEvent) => {
       startY = e.touches[0].clientY;
-      touchStartedAtTop = atTop();
+      touchStartedAtTop = atTop(e.target);
       touchDone = false;
     };
 
@@ -117,6 +125,10 @@ export function useTwoStepScroll(enabled: boolean) {
       }
     };
 
+    // Keyboard events don't point at a scroller, so check everything in the index
+    const allAtTop = () =>
+      [index, ...index.querySelectorAll("*")].every((el) => el.scrollTop <= 0);
+
     // Keyboard
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
@@ -133,7 +145,7 @@ export function useTwoStepScroll(enabled: boolean) {
       if (positionRef.current === "intro" && down) {
         e.preventDefault();
         goTo("index");
-      } else if (positionRef.current === "index" && up && atTop()) {
+      } else if (positionRef.current === "index" && up && allAtTop()) {
         e.preventDefault();
         goTo("intro");
       }

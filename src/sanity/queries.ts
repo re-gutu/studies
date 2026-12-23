@@ -29,10 +29,13 @@ export const STUDIES_INDEX_QUERY = defineQuery(`
     title,
     studyDate,
     ${STUDY_VISUAL_PROJECTION},
+    details,
     pinned,
     pinOrder,
     technologies,
-    ${STUDY_TAGS_PROJECTION}
+    ${STUDY_TAGS_PROJECTION},
+    liveUrl,
+    sourceUrl
   }
 `);
 
